@@ -24,7 +24,8 @@ the payment, so the same wallet always gets the same pet.
 - First call hatches the pet: name, species, rarity, trait, ASCII art. It
   also serves the first meal.
 - Food counts once every 6 hours. Call early and it tells you it is still
-  full, and when to come back.
+  full, and when to come back — free. The payment is never settled; you
+  only pay when it eats.
 - Five feeds make a level. It evolves at level 5, 10 and 20, with new art
   every stage.
 - Ignore it for a day and it sulks. It never dies. It does remember.

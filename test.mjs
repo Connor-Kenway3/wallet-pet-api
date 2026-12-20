@@ -1,7 +1,7 @@
 // Game tests with simulated wallets and time travel. No payments, no network.
 import assert from "node:assert";
 import { turn, view, leaderboard, hatch, FEED_GAP_MS } from "./lib/game.js";
-import { payerOf } from "./lib/app.js";
+import { payerOf, handle } from "./lib/app.js";
 
 const A = "0x1111111111111111111111111111111111111111";
 const B = "0x2222222222222222222222222222222222222222";
@@ -83,4 +83,42 @@ for (let i = state.pets[A].totalFeeds; i < 95; i++) {
 assert.equal(view(state.pets[A], t).level, 20);
 assert.equal(view(state.pets[A], t).stage, "ancient");
 console.log("\nANCIENT:\n" + view(state.pets[A], t).ascii);
+// Money flow, mocked facilitator + store: a full pet is never charged,
+// a hatch/feed settles exactly once.
+{
+  const calls = [];
+  const pay = async (path) => {
+    calls.push(path);
+    return path === "/verify"
+      ? { ok: true, data: { isValid: true, payer: A } }
+      : { ok: true, data: { success: true } };
+  };
+  let saved = { pets: {} };
+  turn(saved, A, Date.now()); // hatched and fed just now: full
+  const store = {
+    read: async () => ({ state: structuredClone(saved), sha: "x" }),
+    preflight: async () => {},
+    write: async (state) => { saved = structuredClone(state); },
+  };
+  const headers = { "payment-signature": Buffer.from(JSON.stringify({ payload: { authorization: { from: A } } })).toString("base64") };
+  const req = { method: "POST", headers, origin: "https://example.test", store, pay };
+
+  let out = await handle("pet", req);
+  let body = JSON.parse(out.body);
+  assert.equal(out.status, 200);
+  assert.equal(body.action, "still_full");
+  assert.equal(body.charged, false);
+  assert.ok(body.next_feed_in);
+  assert.deepEqual(calls, ["/verify"], "full pet must never settle");
+
+  saved = { pets: {} }; // no pet: hatch eats, so it pays
+  calls.length = 0;
+  out = await handle("pet", req);
+  body = JSON.parse(out.body);
+  assert.equal(body.action, "hatched");
+  assert.equal(body.charged, true);
+  assert.deepEqual(calls, ["/verify", "/settle"]);
+  console.log("\nFULL PET: free, no settle. HATCH: settled once.");
+}
+
 console.log("\nAll tests passed.");

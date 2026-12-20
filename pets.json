@@ -1,3 +1,17 @@
 {
-  "pets": {}
+  "pets": {
+    "0x0003e94ffa6c18980da844f35f6d851ab05bcaa0": {
+      "wallet": "0x0003e94ffa6c18980da844f35f6d851ab05bcaa0",
+      "name": "Toast",
+      "species": "socket-owl",
+      "rarity": "common",
+      "trait": "judges you silently",
+      "level": 1,
+      "xp": 20,
+      "lastFeed": "2026-12-20T08:21:31.178Z",
+      "totalFeeds": 1,
+      "born": "2026-12-20T08:21:31.178Z",
+      "streak": 1
+    }
+  }
 }

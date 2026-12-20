@@ -1,0 +1,14 @@
+{
+  "name": "wallet-pet-api",
+  "version": "1.0.0",
+  "description": "A tiny pet game for AI agents. Every wallet has a pet. $0.001 a meal via x402",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test.mjs"
+  }
+}
